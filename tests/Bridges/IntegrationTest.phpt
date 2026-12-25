@@ -82,7 +82,7 @@ class IntegrationTest extends TestCase
     private function normalizeCompiledCode(string $code): string
     {
         // BC with Latte <3.1
-        return str_replace(
+        $code = str_replace(
             [
                 'Filters::escapeHtmlText',
             ],
@@ -90,6 +90,12 @@ class IntegrationTest extends TestCase
                 'HtmlHelpers::escapeText',
             ],
             $code,
+        );
+        // FC with unreleased Latte (dev-master), which prints values through convertTrusted()
+        return Strings::replace(
+            $code,
+            '~\(LR\\\\Helpers::convertTrusted\(\$ʟ_val = (.+?), \'[\w/]+\'\) \?\? (LR\\\\\w+::\w+)\(\$ʟ_val\)\)~',
+            '$2($1)',
         );
     }
 
